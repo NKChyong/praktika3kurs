@@ -282,18 +282,3 @@ utilization = min(100%, visitors / (staff × visitors_per_employee) × 100%)
 | `SESSION_LIFETIME_DAYS` | срок сессии                  | `7`                            |
 | `SESSION_COOKIE_SECURE` | cookie только через HTTPS    | `false` локально               |
 
-
-
-
-## Production security
-
-Текущий Compose предназначен только для локальной разработки по HTTP. Для production обязательно:
-
-1. завершать TLS на доверенном reverse proxy и обслуживать frontend/backend только по HTTPS;
-2. установить `APP_ENV=production` и `SESSION_COOKIE_SECURE=true` — backend отклонит production-конфигурацию без secure cookie;
-3. задать `BACKEND_CORS_ORIGINS` точными HTTPS origins без wildcard, пути и завершающего `/`;
-4. не публиковать backend и SQLite напрямую в интернет; ограничить сеть и права тома;
-5. хранить окружение и резервные копии вне репозитория, регулярно обновлять зависимости;
-6. настроить безопасные заголовки, rate limiting, журналирование и мониторинг на reverse proxy;
-7. перед миграциями создавать проверенную резервную копию, особенно перед разрушительной `0003`.
-
