@@ -1,0 +1,43 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      APP_NAME: DZMainor
+      APP_ENV: development
+      DATABASE_URL: sqlite:///./data/dzmainor.db
+      BACKEND_CORS_ORIGINS: http://localhost:5173
+      DEFAULT_TIMEZONE: Europe/Moscow
+      HOLIDAY_COUNTRY: RU
+      MAX_UPLOAD_SIZE_MB: "10"
+      SESSION_COOKIE_NAME: dzmainor_session
+      SESSION_LIFETIME_DAYS: "7"
+      SESSION_COOKIE_SECURE: "false"
+    ports:
+      - "8000:8000"
+    volumes:
+      - sqlite_data:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:
